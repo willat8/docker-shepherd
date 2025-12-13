@@ -1,6 +1,12 @@
 FROM ubuntu:oracular
 
-RUN apt-get update \
+COPY shepherd /
+
+RUN --mount=src=shepherd.expect,dst=/shepherd.expect \
+    groupadd -g 999 shepherd \
+ && useradd -u 999 -g shepherd -m -s /bin/bash shepherd \
+ && ln -sfv /usr/share/zoneinfo/Australia/Sydney /etc/localtime \
+ && apt-get update \
  # As per https://github.com/ShephedProject/shepherd/wiki/Installation#PerlDependencies
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     libxml-simple-perl \
@@ -22,21 +28,14 @@ RUN apt-get update \
     libjson-perl \
     libjson-xs-perl \
     expect \
-    patch \
- && rm -rf /var/lib/apt/lists/*
-
-RUN groupadd -g 999 shepherd \
- && useradd -u 999 -g shepherd -m -s /bin/bash shepherd \
- && ln -sfv /usr/share/zoneinfo/Australia/Sydney /etc/localtime
-
-USER shepherd
-
-COPY shepherd shepherd.expect /
-
-RUN /shepherd.expect \
+ && su shepherd -c "/shepherd.expect \
  # Use the full path to avoid a warning
  && /home/shepherd/.shepherd/applications/shepherd/shepherd --component-set augment_timezone:timeoffset=Auto \
- && /home/shepherd/.shepherd/applications/shepherd/shepherd --component-set shepherd:output=output.xmltv:nolog:noautorefresh
+ && /home/shepherd/.shepherd/applications/shepherd/shepherd --component-set shepherd:output=output.xmltv:nolog:noautorefresh" \
+ && apt-get purge expect \
+ && rm -rf /var/lib/apt/lists/*
+
+USER shepherd
 
 # Note 9Gem HD still broken so using just 9Gem for now
 
