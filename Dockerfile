@@ -32,7 +32,7 @@ RUN --mount=src=shepherd.expect,dst=/shepherd.expect \
  # Use the full path to avoid a warning
  && /home/shepherd/.shepherd/applications/shepherd/shepherd --component-set augment_timezone:timeoffset=Auto \
  && /home/shepherd/.shepherd/applications/shepherd/shepherd --component-set shepherd:output=output.xmltv:nolog:noautorefresh" \
- && apt-get purge expect \
+ && apt-get purge -y --auto-remove expect \
  && rm -rf /var/lib/apt/lists/*
 
 USER shepherd
