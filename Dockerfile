@@ -1,4 +1,4 @@
-FROM ubuntu:plucky
+FROM ubuntu:resolute
 
 COPY shepherd /
 
