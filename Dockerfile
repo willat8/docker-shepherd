@@ -42,7 +42,10 @@ RUN --mount=src=shepherd.expect,dst=/shepherd.expect \
  && find /usr/share/zoneinfo/Etc -type f ! -name 'GMT*' ! -name 'UTC*' -delete \
  && find /usr/share/perl5/Date/Manip/Lang -type f ! -name 'english.pm' ! -name 'index.pm' -delete 2>/dev/null || true \
  && find /usr/share/perl5 /usr/lib -name '*.pod' -delete 2>/dev/null || true \
- && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/dpkg/info/*.md5sums \
+ && find /usr/lib -name '*.a' -delete 2>/dev/null || true \
+ && rm -rf /usr/bin/tv_grab_* /usr/share/xmltv/* /usr/include/* /usr/lib/*/pkgconfig /usr/share/pkgconfig \
+           /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/dpkg/info/* \
+           /var/lib/dpkg/*-old /var/cache/debconf/*-old \
            /var/log/* /tmp/* /var/tmp/* /usr/share/doc/* /usr/share/man/* \
  && find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'en*' ! -name 'locale.alias' -exec rm -rf {} +
 
