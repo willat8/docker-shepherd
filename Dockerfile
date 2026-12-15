@@ -34,10 +34,16 @@ RUN --mount=src=shepherd.expect,dst=/shepherd.expect \
  && rm -f /shepherd \
  && apt-get purge -y --auto-remove expect \
  && dpkg-query -Wf '${Package}\n' \
-      'e2fsprogs*' 'libx11*' 'libxcb*' 'libtk*' 'tcl*' 'tk*' \
+      'apt' 'libapt-pkg*' 'e2fsprogs*' 'libx11*' 'libxcb*' 'libtk*' 'tcl*' 'tk*' \
     2>/dev/null | xargs -r dpkg -P --force-depends --force-remove-protected \
- && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* /var/tmp/* \
-           /usr/share/doc/* /usr/share/man/* \
+ && rm -f /usr/share/zoneinfo/posixrules \
+ && cp /usr/share/zoneinfo/Australia/Sydney /usr/share/zoneinfo/posixrules \
+ && find /usr/share/zoneinfo -mindepth 1 -maxdepth 1 ! -name 'Australia' ! -name 'Etc' ! -name 'GMT' ! -name 'UTC' ! -name 'posixrules' -exec rm -rf {} + \
+ && find /usr/share/zoneinfo/Etc -type f ! -name 'GMT*' ! -name 'UTC*' -delete \
+ && find /usr/share/perl5/Date/Manip/Lang -type f ! -name 'english.pm' ! -name 'index.pm' -delete 2>/dev/null || true \
+ && find /usr/share/perl5 /usr/lib -name '*.pod' -delete 2>/dev/null || true \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/dpkg/info/*.md5sums \
+           /var/log/* /tmp/* /var/tmp/* /usr/share/doc/* /usr/share/man/* \
  && find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'en*' ! -name 'locale.alias' -exec rm -rf {} +
 
 ENV TZ=Australia/Sydney \
